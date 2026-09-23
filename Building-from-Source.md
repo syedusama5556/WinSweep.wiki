@@ -76,7 +76,34 @@ Pick the risk level by what it costs to undo:
 
 ## Version numbers
 
-`TempCleanerWinUI.csproj` carries `Version`, `Authors`, `Company` and `Copyright`, so the exe
-reports them in its file properties. The release workflow passes `-p:Version=` from the tag.
+`<Version>` in `src/winui/TempCleanerWinUI.csproj` is the single source of truth. To release
+2.0.1, change it in four places and let CI do the rest:
 
-The Win32 and console builds carry their version in `APP_VERSION` and the `title` line.
+| File | What to change |
+|---|---|
+| `src/winui/TempCleanerWinUI.csproj` | `<Version>2.0.1</Version>` |
+| `src/win32/TempCleanerPro.cpp` | `APP_VERSION[] = L"2.0.1"` |
+| `src/win32/app.rc` | `FILEVERSION 2,0,1,0`, `PRODUCTVERSION`, and both string values |
+| `src/batch/TempCleaner.bat` | the `title` line and the banner |
+
+```powershell
+.	ests\Test-Version.ps1     # names anything you missed
+```
+
+Push to `main` and `release.yml` reads that number, sees there is no release for it yet, then
+builds, tests, packages, tags and publishes. No tag to create by hand.
+
+## Icons
+
+One mark, three accents: blue for WinUI, amber for Win32, green for the console build. The
+source is a single SVG template in `tools/make-icons.py`.
+
+```powershell
+python tools\make-icons.py
+```
+
+That rewrites `docs/icons/`, the three `.ico` files and the eight WinUI store tiles. The Win32
+app picks its icon up through `src/win32/app.rc`, which also carries the version resource, so
+the exe shows proper details in its Properties dialog. A `.bat` cannot hold an icon, so the
+console build ships `TempCleaner.ico` next to it and `Create-Shortcut.ps1` builds a desktop
+shortcut that uses it and runs elevated.

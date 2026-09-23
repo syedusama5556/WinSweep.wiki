@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/syedusama5556/WinSweep/main/docs/icons/winsweep-256.png" width="120" align="right" alt="WinSweep">
+
 # WinSweep
 
 **Pick what goes. Watch it go.**

@@ -63,12 +63,18 @@ Documentation-only changes skip CI.
 
 ### `release.yml`
 
-Triggered by pushing a `v*` tag, or manually with a version.
+**The version comes from the app, not from a tag.** Bump `<Version>` in
+`src/winui/TempCleanerWinUI.csproj`, match it in the Win32 and console builds (the version test
+tells you if you missed one), and push to `main`.
 
-```bash
-git tag v2.0.1
-git push origin v2.0.1
-```
+A small `check` job reads that number, turns it into `v<version>`, and asks GitHub whether a
+release already exists for it:
+
+- no release yet → build and publish it,
+- release exists → stop, nothing to do.
+
+So ordinary pushes cost one quick job, and a version bump publishes a release on its own. The
+manual trigger takes a `force` flag to rebuild and replace the current version's release.
 
 It builds all three, runs the test suite, then packages:
 
@@ -76,12 +82,13 @@ It builds all three, runs the test suite, then packages:
 |---|---|
 | `WinSweep-WinUI-<version>-win-x64.zip` | The whole self-contained folder, plus README and LICENSE |
 | `WinSweep-Win32-<version>.zip` | `TempCleanerPro.exe`, README, LICENSE |
-| `WinSweep-Console-<version>.zip` | `TempCleaner.bat`, README, LICENSE |
+| `WinSweep-Console-<version>.zip` | `TempCleaner.bat`, its icon, `Create-Shortcut.ps1`, README, LICENSE |
 | `SHA256SUMS.txt` | Hashes for all three |
 
-Release notes are generated with a download table, verification command and the usual safety
-reminders, then `gh release create` publishes it with `contents: write` and the built-in token.
-No third-party publishing action, no secrets to configure.
+The workflow tags the commit itself, generates release notes with a download table,
+verification command and the usual safety reminders, then publishes with `gh release create`
+using `contents: write` and the built-in token. No third-party publishing action, no secrets to
+configure.
 
 ## Running CI checks locally
 
